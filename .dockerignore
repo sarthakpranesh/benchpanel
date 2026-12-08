@@ -1,0 +1,16 @@
+.git
+.gitignore
+node_modules
+data
+providers.json
+providers.*.json
+!providers.example.json
+*.log
+.env
+.env.*
+!.env.example
+test
+readiness.md
+goal.md
+*.tgz
+.DS_Store

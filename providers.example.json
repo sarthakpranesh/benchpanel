@@ -1,0 +1,14 @@
+{
+  "active": "localai",
+  "providers": {
+    "localai": {
+      "label": "LocalAI",
+      "baseUrl": "http://localhost:8080/v1"
+    },
+    "ollama-cloud": {
+      "label": "Ollama Cloud",
+      "baseUrl": "https://ollama.com/v1",
+      "authProvider": "ollama-cloud"
+    }
+  }
+}

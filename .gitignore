@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+providers.json
+providers.*.json
+!providers.example.json
+data/
+*.log
+*.tgz
+*.tmp
+.DS_Store

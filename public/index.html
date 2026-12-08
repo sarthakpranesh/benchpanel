@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BenchPanel — local model board</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem('benchpanel-theme');
+        const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme =
+          savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : dark ? 'dark' : 'light';
+      } catch (err) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f7b5f'/%3E%3Ctext x='16' y='22' font-family='system-ui' font-size='16' fill='white' text-anchor='middle'%3E%E2%96%B0%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to models</a>
+
+    <header class="appbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">▰</span>
+        <div class="brand-text">
+          <h1>BenchPanel</h1>
+          <p id="stats" class="stats" aria-live="polite">loading…</p>
+        </div>
+      </div>
+
+      <div class="appbar-tools">
+        <div class="search">
+          <label class="sr-only" for="search">Search models</label>
+          <input id="search" type="search" placeholder="Search models…" autocomplete="off" />
+        </div>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Switch theme">
+          <span aria-hidden="true">◐</span>
+        </button>
+        <button id="sync-btn" class="btn primary" type="button">
+          <span aria-hidden="true">⟳</span> Sync models
+        </button>
+      </div>
+    </header>
+
+    <div class="subbar">
+      <div id="filters" class="chips" role="group" aria-label="Filter models by status"></div>
+    </div>
+
+    <main id="main" tabindex="-1">
+      <h2 class="sr-only">Model results</h2>
+      <div id="board" class="board" aria-live="polite"></div>
+      <div id="empty" class="empty" hidden>
+        <h2>No models yet</h2>
+        <p>Sync your inference server to pull the model list. New models appear here ready to benchmark.</p>
+        <button class="btn primary" type="button" data-action="sync">Sync models</button>
+      </div>
+
+      <details id="log-panel" class="panel">
+        <summary>
+          <span>Live log</span>
+          <span id="log-count" class="muted"></span>
+        </summary>
+        <pre id="log" aria-live="polite" aria-label="Run log"></pre>
+      </details>
+    </main>
+
+    <dialog id="detail" aria-labelledby="detail-title">
+      <div id="detail-body"></div>
+    </dialog>
+
+    <dialog id="run-dialog" aria-labelledby="run-title">
+      <form id="run-form" novalidate>
+        <div class="run-head">
+          <h2 id="run-title">Run tests</h2>
+          <button type="button" class="icon-btn" id="run-close" aria-label="Close run dialog">✕</button>
+        </div>
+        <div class="run-body">
+          <p id="run-subtitle" class="muted"></p>
+          <fieldset class="run-choice">
+            <legend class="sr-only">What to run</legend>
+            <label class="run-option">
+              <input type="radio" name="run-mode" value="all" checked />
+              <span><strong>Everything</strong><br /><span class="muted">All five scored suites plus the speed probe.</span></span>
+            </label>
+            <label class="run-option">
+              <input type="radio" name="run-mode" value="some" />
+              <span><strong>Only specific suites</strong><br /><span class="muted">Pick the suites to re-run; the others keep their results.</span></span>
+            </label>
+          </fieldset>
+          <fieldset id="run-suites" disabled>
+            <legend class="sr-only">Suites to run</legend>
+          </fieldset>
+          <p id="run-error" class="error" role="alert" hidden></p>
+        </div>
+        <footer class="dialog-actions">
+          <button type="button" class="btn ghost" id="run-cancel">Cancel</button>
+          <button type="button" class="btn primary" id="run-start">Start run</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

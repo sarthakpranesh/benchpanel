@@ -1,0 +1,21 @@
+{
+  "name": "benchpanel",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local model benchmark harness: HumanEval, UI dev, tool calling, memory recall, web game, speed.",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --watch --env-file-if-exists=.env server.js",
+    "test": "node test/unit.mjs && node test/e2e.mjs && node test/dom.mjs",
+    "test:dom": "node test/dom.mjs",
+    "test:unit": "node test/unit.mjs",
+    "test:ui": "node test/ui-visual.mjs"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
