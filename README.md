@@ -178,6 +178,12 @@ Benchmark timeouts, token budgets, and HumanEval concurrency are internal defaul
 > but that is a hygiene boundary, not a sandbox. Only benchmark models you trust, and do not
 > expose BenchPanel to untrusted users.
 
+## License
+
+MIT — see [LICENSE](LICENSE).
+
+HumanEval in `vendor/human_eval/` is MIT-licensed by OpenAI; see its own `LICENSE`.
+
 ## Contributing
 
 Architecture, HTTP API, tests, and release steps live in [CONTRIBUTING.md](CONTRIBUTING.md).

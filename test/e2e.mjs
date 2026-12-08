@@ -148,6 +148,19 @@ try {
   });
   const base = app.base;
 
+  const crossOrigin = await api(base, '/api/sync', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://evil.example' },
+  });
+  check('cross-origin POST is blocked', crossOrigin.status === 403, String(crossOrigin.status));
+
+  const wrongType = await fetch(base + '/api/sync', {
+    method: 'POST',
+    headers: { 'content-type': 'text/plain' },
+    body: '{}',
+  });
+  check('non-JSON POST is blocked', wrongType.status === 415, String(wrongType.status));
+
   const sync = await api(base, '/api/sync', { method: 'POST' });
   check('sync returns 200', sync.status === 200, String(sync.status));
   check('sync reports 5 provider models', sync.payload.total === 5, String(sync.payload.total));
@@ -176,6 +189,11 @@ try {
   const artifactHtml = await artifact.text();
   check('artifact is served', artifact.status === 200, String(artifact.status));
   check('artifact is html', (artifact.headers.get('content-type') ?? '').includes('text/html'));
+  check(
+    'artifact is sandboxed by CSP',
+    (artifact.headers.get('content-security-policy') ?? '').includes('sandbox'),
+    artifact.headers.get('content-security-policy') ?? '',
+  );
   check('artifact contains the document', /<html[\s>]/i.test(artifactHtml));
   const traversal = await fetch(base + '/artifacts/../../state.json');
   check('artifact path traversal blocked', traversal.status === 404 || traversal.status === 403, String(traversal.status));

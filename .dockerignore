@@ -10,7 +10,6 @@ providers.*.json
 .env.*
 !.env.example
 test
-readiness.md
 goal.md
 *.tgz
 .DS_Store

@@ -2,6 +2,7 @@
   "name": "benchpanel",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Local model benchmark harness: HumanEval, UI dev, tool calling, memory recall, web game, speed.",
   "scripts": {

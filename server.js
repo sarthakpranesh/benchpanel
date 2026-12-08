@@ -123,6 +123,7 @@ function serveArtifact(res, urlPath) {
     res.writeHead(200, {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',
+      'content-security-policy': 'sandbox allow-scripts',
       'x-content-type-options': 'nosniff',
     });
     res.end(data);
@@ -181,6 +182,24 @@ const server = http.createServer(async (req, res) => {
   if (!pathname.startsWith('/api/')) return serveStatic(req, res, pathname);
 
   try {
+    // Block cross-site and non-JSON mutations. Our client always sends JSON.
+    if (req.method === 'POST') {
+      const origin = req.headers.origin;
+      if (origin) {
+        let originHost;
+        try {
+          originHost = new URL(origin).host;
+        } catch {
+          throw httpError(403, 'cross-origin request blocked');
+        }
+        if (originHost !== req.headers.host) throw httpError(403, 'cross-origin request blocked');
+      }
+      const contentType = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+      if (contentType !== 'application/json') {
+        throw httpError(415, 'content-type must be application/json');
+      }
+    }
+
     // ---- state -------------------------------------------------------------
     if (pathname === '/api/state' && req.method === 'GET') {
       const state = store.publicState();

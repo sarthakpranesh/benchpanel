@@ -114,8 +114,9 @@ internal defaults in `src/config.js`.
 - `GET /api/events` — SSE progress stream
 - `GET /artifacts/<bucket>/<suite>.html` — generated document for the sandboxed iframe
 
-Request bodies are JSON objects, limited to 1 MB. Provider-supplied model ids such as
-`__proto__` are rejected by the store.
+Request bodies are JSON objects, limited to 1 MB. Mutating requests must send
+`Content-Type: application/json`; cross-origin `Origin` headers are rejected. Provider-supplied
+model ids such as `__proto__` are rejected by the store.
 
 ## Tests
 
