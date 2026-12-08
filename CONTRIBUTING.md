@@ -40,7 +40,7 @@ mix.
 | `public/` | The web UI (vanilla HTML/CSS/ES modules) |
 | `test/` | Unit, end-to-end, DOM, and browser tests |
 | `vendor/human_eval/` | Official HumanEval dataset and MIT license |
-| `Dockerfile` / `publish.sh` | Multi-arch image and release helper |
+| `Dockerfile`, `compose.yaml` / `publish.sh` | Container image, local compose stack, and release helper |
 
 ## How a run works
 

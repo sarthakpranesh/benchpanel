@@ -6,7 +6,7 @@ BenchPanel is a self-hosted benchmark board for local and self-hosted LLMs. Poin
 OpenAI-compatible inference server, sync your model list, and get one ranked board showing
 coding ability, tool use, memory, UI generation, game generation, and raw speed.
 
-No cloud account. No dashboard subscription. Results stay on your machine.
+No BenchPanel account. No dashboard subscription. Results stay on your machine.
 
 ## Why BenchPanel
 
@@ -37,60 +37,99 @@ only ranked when every scored suite has a result. UI and game scores are convert
 
 ## Requirements
 
-- **Node.js 20.11+** to run BenchPanel
-- **Python 3** for HumanEval
+- **Docker + Docker Compose** (recommended)
 - An **OpenAI-compatible inference server** with `/v1/models` and `/v1/chat/completions`
-- Optional: Docker, if you prefer not to install Node and Python on the host
+- For running from source: **Node.js 20.11+** and **Python 3**
 
-BenchPanel has **zero runtime npm dependencies**.
+The published image already includes Node and Python. BenchPanel has **zero runtime npm
+dependencies**.
 
-## Quick start
+## Quick start with Docker Compose
+
+Create a directory and two files.
 
 ```bash
-git clone https://github.com/sarthakpranesh/benchpanel.git
+mkdir benchpanel
 cd benchpanel
-cp providers.example.json providers.json
-# edit providers.json: set `active` and your server's baseUrl
-npm start
+```
+
+`providers.json` — point this at Ollama Cloud:
+
+```json
+{
+  "active": "ollama-cloud",
+  "providers": {
+    "ollama-cloud": {
+      "label": "Ollama Cloud",
+      "baseUrl": "https://ollama.com/v1",
+      "apiKeyEnv": "OLLAMA_API_KEY"
+    }
+  }
+}
+```
+
+`compose.yaml`:
+
+```yaml
+services:
+  benchpanel:
+    image: sarthakpranesh/benchpanel:latest
+    ports:
+      - "4173:4173"
+    environment:
+      OLLAMA_API_KEY: "your-ollama-cloud-key"
+    volumes:
+      - ./providers.json:/app/providers.json:ro
+      - ./data:/data
+```
+
+Replace `your-ollama-cloud-key` with your key, then start it:
+
+```bash
+docker compose up -d
 ```
 
 Open **http://127.0.0.1:4173**.
 
-There is no install step for normal use. `npm install` is only needed for the optional browser
-tests.
+The Compose snippet above is the minimal Ollama Cloud setup. For the full Compose file — explicit
+server settings, local-only port binding, host mapping, local data directory, and restart policy —
+see [`compose.yaml`](compose.yaml).
+
+The stack:
+
+- pulls `sarthakpranesh/benchpanel:latest`
+- publishes port `4173` on all interfaces
+- mounts `./providers.json` read-only
+- writes results to `./data`
+- sets `OLLAMA_API_KEY` in the Compose environment
+
+The full `compose.yaml` binds the port to `127.0.0.1` by default and reads `OLLAMA_API_KEY` from
+your shell. Use that if you only need local access.
 
 ### Configure your inference server
 
-`providers.json` is gitignored and holds your endpoints and keys. A minimal LocalAI setup:
+Change `baseUrl` in `providers.json` to match your server. From inside the container,
+`localhost` means the container itself, so use `host.docker.internal`.
 
-```json
-{
-  "active": "localai",
-  "providers": {
-    "localai": {
-      "label": "LocalAI",
-      "baseUrl": "http://localhost:8080/v1"
-    }
-  }
-}
+- Ollama Cloud: `https://ollama.com/v1` (set `OLLAMA_API_KEY`)
+- Local Ollama: `http://host.docker.internal:11434/v1`
+- LocalAI: `http://host.docker.internal:8080/v1`
+- Any other OpenAI-compatible server: use its host address and `/v1` root
+
+The minimal compose file targets Ollama Cloud. To use a local server from Docker on Linux, add
+this to the service:
+
+```yaml
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 ```
 
-For Ollama:
+If you point BenchPanel at a local inference server, it must listen on `0.0.0.0` (or the Docker
+bridge), not only `127.0.0.1`. For Ollama, for example:
 
-```json
-{
-  "active": "ollama",
-  "providers": {
-    "ollama": {
-      "label": "Ollama",
-      "baseUrl": "http://localhost:11434/v1"
-    }
-  }
-}
+```bash
+OLLAMA_HOST=0.0.0.0:11434 ollama serve
 ```
-
-You can keep several providers in the file and change `active` to switch. Use a separate
-`BENCHPANEL_DATA_DIR` for each provider so model lists and results do not mix.
 
 If your server needs a key, add either:
 
@@ -104,7 +143,42 @@ or point at an environment variable:
 "apiKeyEnv": "LOCALAI_API_KEY"
 ```
 
-`providers.json` may contain real keys, so never commit it.
+`providers.json` may contain real keys, so never commit it. You can keep several providers in
+the file and change `active` to switch.
+
+For Docker, prefer `apiKey` or `apiKeyEnv`; the OpenCode auth-store fallback reads the
+container's home directory, not your host's, unless you mount that file yourself.
+
+### Manage the stack
+
+```bash
+docker compose logs -f          # follow logs
+docker compose pull             # fetch a newer image
+docker compose up -d            # restart with the new image
+docker compose down             # stop, keep results
+```
+
+Both samples keep results in `./data`; delete that directory to reset.
+
+To pin a release, change the image tag in `compose.yaml`, or use the version variable in the full
+file:
+
+```bash
+BENCHPANEL_VERSION=0.0.2 docker compose up -d
+```
+
+### Run from source
+
+From a source checkout, for development:
+
+```bash
+cp providers.example.json providers.json
+cp .env.example .env
+npm start
+```
+
+With a source run, use `localhost` in `providers.json` (for example
+`http://localhost:11434/v1`). `npm start` needs Node 20.11+ and Python 3.
 
 ## Benchmark a model
 
@@ -131,23 +205,9 @@ or point at an environment variable:
 | **Partial** | Some suites ran, but there is no complete score |
 | **Failed** | Nothing usable came back; the report explains why |
 
-## Docker
-
-The published image includes Node and Python 3:
-
-```bash
-docker run --rm -p 4173:4173 \
-  -v "$PWD/providers.json:/app/providers.json:ro" \
-  -v benchpanel-data:/data \
-  sarthakpranesh/benchpanel
-```
-
-Inside a container, `localhost` refers to the container, not your host. Use
-`--network host` on Linux, or `host.docker.internal` on Docker Desktop, in the provider
-`baseUrl`.
-
 ## Server settings
 
+These apply to source runs; the full `compose.yaml` sets the same values explicitly for Docker.
 `.env` is optional and only controls the web server and storage. Copy `.env.example` if you want
 to change defaults:
 

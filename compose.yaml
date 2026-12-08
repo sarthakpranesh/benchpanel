@@ -1,0 +1,34 @@
+# BenchPanel — full Docker Compose configuration.
+# The README keeps a minimal Ollama Cloud sample; this file adds production defaults.
+services:
+  benchpanel:
+    # Pin a release for reproducible runs: BENCHPANEL_VERSION=0.0.2
+    image: sarthakpranesh/benchpanel:${BENCHPANEL_VERSION:-latest}
+    restart: always
+
+    ports:
+      # Local-only by default. Use "4173:4173" to expose on the LAN.
+      - "127.0.0.1:4173:4173"
+
+    environment:
+      # Server defaults are baked into the image; explicit here for clarity.
+      HOST: 0.0.0.0
+      PORT: 4173
+      BENCHPANEL_DATA_DIR: /data
+      BENCHPANEL_PROVIDERS_FILE: /app/providers.json
+      # Ollama Cloud key. Leave empty for keyless local servers.
+      OLLAMA_API_KEY: ${OLLAMA_API_KEY:-}
+      # Add keys for other providers here, then reference them with apiKeyEnv:
+      # LOCALAI_API_KEY: ${LOCALAI_API_KEY:-}
+
+    volumes:
+      # Required. Create providers.json before `docker compose up`.
+      - ./providers.json:/app/providers.json:ro
+      # Results, state.json, and generated artifacts.
+      - ./data:/data
+
+    # Reach a local inference server on the host.
+    # Docker Desktop provides host.docker.internal automatically.
+    # Linux needs this mapping; harmless elsewhere.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
