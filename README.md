@@ -35,15 +35,6 @@ The overall score is the weighted average of the five scored suites, out of 100.
 only ranked when every scored suite has a result. UI and game scores are converted from your
 0–10 rating into 0–100 before weighting.
 
-## Requirements
-
-- **Docker + Docker Compose** (recommended)
-- An **OpenAI-compatible inference server** with `/v1/models` and `/v1/chat/completions`
-- For running from source: **Node.js 20.11+** and **Python 3**
-
-The published image already includes Node and Python. BenchPanel has **zero runtime npm
-dependencies**.
-
 ## Quick start with Docker Compose
 
 Create a directory and two files.
@@ -227,7 +218,8 @@ Benchmark timeouts, token budgets, and HumanEval concurrency are internal defaul
 
 - **Connection refused** — check the provider `baseUrl` and that the inference server is running.
 - **401 / 403** — the provider needs a key. Set `apiKey` or `apiKeyEnv` in `providers.json`.
-- **`python3` not found** — install Python 3; HumanEval needs it to execute candidates.
+- **`python3` not found (source runs)** — install Python 3; HumanEval needs it to execute
+  candidates.
 - **Slow UI/game generation** — normal for local models. A small 4B model can take 6–8 minutes
   per generated page.
 - **A model is stuck on Partial** — open its report and run the missing suites.
